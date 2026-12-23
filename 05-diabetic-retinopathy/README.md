@@ -17,7 +17,7 @@
 | Stage 1, frozen | 77.6% | **0.810** | 90.9% |
 | Stage 2, fine tuned | 76.1% | 0.754 | 90.7% |
 
-**What happened.** The frozen model is the better one, and fine tuning made it worse. It looks like a small accuracy dip, but the kappa shows a real cost. After fine tuning the model started calling 59 grade 2 eyes grade 1, up from 19, which is exactly the kind of one grade drift kappa is built to catch. Validation accuracy also peaked partway through stage 2 and then slid, so 8 epochs was too many for 2,500 training photos.
+**What happened.** The frozen model is the better one, and fine tuning made it worse. It looks like a small accuracy dip, but the kappa shows a real cost. After fine tuning the model started calling 59 grade 2 eyes grade 1, up from 19, which is exactly the kind of one grade drift kappa is built to catch. Validation accuracy agrees: it peaked at 79.3% on the last frozen epoch and dropped as soon as fine tuning started, which points to overfitting on about 2,500 training photos.
 
 Grade 0 is handled well either way: 356 of 364 healthy eyes are called healthy after fine tuning. The weak spot is grades 3 and 4. Most grade 4 eyes get called grade 2, which means the model sees disease but underrates how bad it is. On a screening tool that is the mistake that matters most.
 
