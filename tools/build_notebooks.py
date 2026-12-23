@@ -203,6 +203,30 @@ results = {
     "val_accuracy_by_epoch": [round(float(v), 4) for v in history.history["val_accuracy"]],
 }
 print("RESULTS_JSON " + json.dumps(results))"""),
+    ("md", """## X-rays it got wrong
+
+The few pneumonia cases it missed, and the healthy X-rays it was most sure were pneumonia."""),
+    ("code", """import matplotlib.pyplot as plt
+
+files = np.array(test.file_paths)   # same order as the predictions, because shuffle=False
+missed = np.where((y_true == 1) & (pred == 0))[0]
+false_alarms = np.where((y_true == 0) & (pred == 1))[0]
+false_alarms = false_alarms[np.argsort(-prob[false_alarms])]   # most confident mistakes first
+
+picks = [(i, "pneumonia, called normal") for i in missed[:4]]
+picks += [(i, "normal, called pneumonia") for i in false_alarms[:8 - len(picks)]]
+
+fig, axes = plt.subplots(2, 4, figsize=(16, 9))
+for ax, (i, label) in zip(axes.ravel(), picks):
+    img = tf.keras.utils.load_img(files[i], color_mode="grayscale", target_size=(320, 320))
+    ax.imshow(img, cmap="gray")
+    ax.set_title(f"{label}\\nP(pneumonia) = {prob[i]:.2f}", fontsize=12)
+    ax.axis("off")
+for ax in axes.ravel()[len(picks):]:
+    ax.axis("off")
+fig.tight_layout()
+fig.savefig("wrong_xrays.png", dpi=120)
+plt.show()"""),
 ]
 
 # ---------------------------------------------------------------------------
