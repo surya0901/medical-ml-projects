@@ -2,7 +2,7 @@
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/surya0901/medical-ml-projects/blob/main/01-breast-cancer/breast_cancer.ipynb)
 
-![confusion matrices](confusion_matrix.png)
+![confusion matrices for both models](results.png)
 
 **The problem.** Given 30 measurements of the cell nuclei in a tumour sample, say whether the tumour is malignant or benign.
 

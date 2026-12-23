@@ -2,7 +2,7 @@
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/surya0901/medical-ml-projects/blob/main/03-pneumonia-xray/pneumonia_xray.ipynb)
 
-![confusion matrix](results.png)
+![accuracy, recall and confusion matrix](results.png)
 
 **The problem.** Look at a chest X-ray and say whether it shows pneumonia.
 
