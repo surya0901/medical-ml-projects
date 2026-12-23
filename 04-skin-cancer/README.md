@@ -26,4 +26,4 @@ The price is moles. Recall on `nv` fell from 80% to 71%, and 140 moles are now f
 
 The honest bottom line: missing 52% of melanomas is not good enough for anything real. Published models on HAM10000 do much better with bigger networks and higher resolution.
 
-**What I'd try next.** Stop fine tuning on validation balanced accuracy. It peaked at the first fine tuning epoch, because plain validation accuracy keeps rewarding moles. Train at a higher resolution than 224x224, try EfficientNet, and average predictions over a few flipped copies of each test photo.
+**What I'd try next.** Validation accuracy peaked on the second fine tuning epoch at 75.3% and slid to 66.7% over the next eight, so I'd track balanced accuracy on the validation set every epoch and keep the best one. Train at a higher resolution than 224x224, try EfficientNet, and average predictions over a few flipped copies of each test photo.
