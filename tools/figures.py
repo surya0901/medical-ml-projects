@@ -114,10 +114,13 @@ def retina():
     r = load("05-diabetic-retinopathy")
     if not r:
         return
-    fig, ax = plt.subplots(figsize=(5.6, 4.8))
-    confusion(ax, r["confusion"], ["0", "1", "2", "3", "4"], f"Test set, {r['n_test']} retina photos")
-    ax.set_xlabel("predicted grade")
-    ax.set_ylabel("actual grade")
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.8))
+    for ax, part, title in [(axes[0], r["stage1"], "Stage 1, frozen"), (axes[1], r, "Stage 2, fine tuned")]:
+        confusion(ax, part["confusion"], ["0", "1", "2", "3", "4"], f"{title}: kappa {part['quadratic_kappa']:.2f}")
+        ax.set_xlabel("predicted grade")
+        ax.set_ylabel("actual grade")
+    fig.suptitle(f"Test set, {r['n_test']} retina photos", color=MUTED, fontsize=11, y=0.02)
+    fig.tight_layout(w_pad=3)
     save(fig, "05-diabetic-retinopathy/results.png")
 
 
