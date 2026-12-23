@@ -93,10 +93,17 @@ def skin():
     rec = r["recall_by_class"]
     order = sorted(r["classes"], key=lambda c: rec[c])
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(13, 4.6), gridspec_kw={"width_ratios": [1, 1.05]})
-    colors = [ACCENT if c == "mel" else "#56687a" for c in order]
-    a1.barh([f"{full[c]}  ({support[r['classes'].index(c)]})" for c in order], [rec[c] for c in order], color=colors, height=0.6)
-    for y, c in enumerate(order):
-        a1.text(rec[c] + 0.01, y, f"{rec[c]:.0%}", va="center", color=INK, fontsize=10)
+    rec1 = r["stage1"]["recall_by_class"]
+    ys = np.arange(len(order))
+    a1.barh(ys + 0.19, [rec1[c] for c in order], height=0.36, color="#b9c2cb", label="stage 1, frozen")
+    a1.barh(ys - 0.19, [rec[c] for c in order], height=0.36, color=[ACCENT if c == "mel" else "#56687a" for c in order],
+            label="stage 2, fine tuned")
+    for y, c in zip(ys, order):
+        a1.text(rec[c] + 0.01, y - 0.19, f"{rec[c]:.0%}", va="center", color=INK, fontsize=9.5)
+    a1.set_yticks(ys, [f"{full[c]}  ({support[r['classes'].index(c)]})" for c in order])
+    from matplotlib.patches import Patch
+    a1.legend(handles=[Patch(color="#b9c2cb", label="stage 1, frozen"), Patch(color="#56687a", label="stage 2, fine tuned"),
+                       Patch(color=ACCENT, label="melanoma, fine tuned")], frameon=False, loc="lower right", fontsize=9.5)
     a1.set_xlim(0, 1.08)
     a1.set_xlabel("recall on the test set (photos in brackets)")
     a1.set_title("How many of each type the model catches", color=INK, fontsize=12.5, fontweight="bold", pad=10)
@@ -105,7 +112,7 @@ def skin():
     for s_ in ("top", "right", "left"):
         a1.spines[s_].set_visible(False)
     a1.tick_params(length=0)
-    confusion(a2, cm, r["classes"], f"Test set, {r['n_test']:,} photos")
+    confusion(a2, cm, r["classes"], f"Fine tuned, test set of {r['n_test']:,} photos")
     fig.tight_layout(w_pad=3)
     save(fig, "04-skin-cancer/results.png")
 
