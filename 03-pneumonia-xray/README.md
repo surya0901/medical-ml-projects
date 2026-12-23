@@ -14,16 +14,22 @@
 
 | | |
 |---|---|
-| Validation accuracy (cut from `train`) | 96.8% |
-| Test accuracy | 82.2% |
-| Pneumonia caught (recall) | 387 of 390, 99.2% |
+| Validation accuracy (cut from `train`) | 96.9% |
+| Test accuracy | 82.4% |
+| Pneumonia caught (recall) | 388 of 390, 99.5% |
 | Healthy X-rays cleared | 126 of 234, 53.8% |
-| ROC AUC on test | 0.960 |
+| ROC AUC on test | 0.961 |
 
-**What the numbers say.** The model almost never misses pneumonia. It only let 3 of 390 sick children through. But it calls almost half of the healthy X-rays pneumonia too, and that is where test accuracy falls from 97% to 82%.
+**What the numbers say.** The model almost never misses pneumonia. It only let 2 of 390 sick children through. But it calls almost half of the healthy X-rays pneumonia too, and that is where test accuracy falls from 97% to 82%.
 
 Two things cause that. The training folder is about 3 to 1 pneumonia, so the model learns that "pneumonia" is the safe guess. And the test folder doesn't look like the training folder. Validation images cut from `train` score 97%, the official test images score 82%, which is a known quirk of this dataset and a good reminder that a validation split from the same folder can flatter a model. The AUC of 0.96 shows the model does rank sick X-rays above healthy ones. The 0.5 cut-off is just in the wrong place for this test set.
 
 For a screening tool, catching nearly every case is the right side to err on. Sending half the healthy children for a second look is still too many false alarms to be useful.
 
-**What I'd try next.** Pick the threshold on a held out set instead of using 0.5, add class weights, unfreeze the top MobileNetV2 blocks for a short fine tune, and show a few X-rays it got wrong with Grad-CAM so I can see what it is looking at.
+**The X-rays it got wrong.** The 2 pneumonia cases it missed, then the 6 healthy X-rays it was most sure were pneumonia.
+
+![X-rays the model got wrong](wrong_xrays.png)
+
+The two misses are the less worrying half. The model gave them 0.48 and 0.36, so it was unsure and the first one only just fell under the cut-off. The false alarms are the real problem. The model called all six of those healthy chests pneumonia with 99% to 100% confidence, so on this test set its confidence can't be trusted on its own.
+
+**What I'd try next.** Pick the threshold on a held out set instead of using 0.5, add class weights, unfreeze the top MobileNetV2 blocks for a short fine tune, and run Grad-CAM on the false alarms above to see what the model is looking at when it is so sure.

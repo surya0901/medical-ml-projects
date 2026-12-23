@@ -6,7 +6,7 @@ Five projects that go from a table of tumour measurements to grading retina phot
 |---|---|---|---|---|
 | 1 | [Breast cancer](01-breast-cancer) | 569 tumour samples, 30 measurements | logistic regression, random forest | 96.5% accuracy, 40 of 43 malignant caught |
 | 2 | [Heart disease](02-heart-disease) | 297 patients, 13 details | random forest | 86.7% accuracy, 20 of 24 with disease caught |
-| 3 | [Pneumonia from X-rays](03-pneumonia-xray) | 5,856 chest X-rays | MobileNetV2, transfer learning | 99.2% of pneumonia caught, AUC 0.96 |
+| 3 | [Pneumonia from X-rays](03-pneumonia-xray) | 5,856 chest X-rays | MobileNetV2, transfer learning | 99.5% of pneumonia caught, AUC 0.96 |
 | 4 | [Skin cancer](04-skin-cancer) | 10,015 lesion photos, 7 types | MobileNetV2 + class weights | 61% balanced accuracy, 48% of melanoma caught |
 | 5 | [Diabetic retinopathy](05-diabetic-retinopathy) | 3,662 retina photos, grades 0 to 4 | MobileNetV2, 5 grades | quadratic kappa 0.81 |
 
