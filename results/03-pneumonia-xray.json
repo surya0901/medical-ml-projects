@@ -1,0 +1,1 @@
+{"n_train": 4173, "n_test": 624, "accuracy": 0.8221153846153846, "recall_pneumonia": 0.9923076923076923, "recall_normal": 0.5384615384615384, "precision_pneumonia": 0.7818181818181819, "auc": 0.9601797063335524, "confusion": [[126, 108], [3, 387]], "val_accuracy_by_epoch": [0.954, 0.9636, 0.9674, 0.9693, 0.9684]}
