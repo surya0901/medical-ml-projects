@@ -259,44 +259,64 @@ def make_ds(frame, shuffle):
     return ds.batch(32).prefetch(tf.data.AUTOTUNE)
 
 train_ds, val_ds, test_ds = make_ds(train, True), make_ds(val, False), make_ds(test, False)"""),
-    ("md", """## The project 3 model with 7 outputs and class weights
+    ("md", """## Stage 1: the project 3 model with 7 outputs and class weights
 
-The class weights make a mistake on a rare type cost more than a mistake on a mole."""),
+The class weights make a mistake on a rare type cost more than a mistake on a mole. Random flips and small rotations are added because a lesion has no "right way up", so the model sees each photo a little differently every epoch."""),
     ("code", """base = tf.keras.applications.MobileNetV2(include_top=False, weights="imagenet", input_shape=(224, 224, 3))
 base.trainable = False
 
-model = tf.keras.Sequential([
-    tf.keras.Input(shape=(224, 224, 3)),
-    tf.keras.layers.Rescaling(1 / 127.5, offset=-1),
-    base,
-    tf.keras.layers.GlobalAveragePooling2D(),
-    tf.keras.layers.Dropout(0.2),
-    tf.keras.layers.Dense(len(classes), activation="softmax"),
-])
+augment = tf.keras.Sequential([tf.keras.layers.RandomFlip("horizontal_and_vertical"),
+                               tf.keras.layers.RandomRotation(0.1)])
+inputs = tf.keras.Input(shape=(224, 224, 3))
+x = augment(inputs)
+x = tf.keras.layers.Rescaling(1 / 127.5, offset=-1)(x)
+x = base(x, training=False)   # keep batch norm in inference mode, also while fine tuning
+x = tf.keras.layers.GlobalAveragePooling2D()(x)
+x = tf.keras.layers.Dropout(0.2)(x)
+outputs = tf.keras.layers.Dense(len(classes), activation="softmax")(x)
+model = tf.keras.Model(inputs, outputs)
+
 model.compile(optimizer="adam", loss="sparse_categorical_crossentropy", metrics=["accuracy"])
-history = model.fit(train_ds, validation_data=val_ds, epochs=8, class_weight=class_weight)"""),
+history1 = model.fit(train_ds, validation_data=val_ds, epochs=8, class_weight=class_weight)"""),
+    ("code", """y_true = test["dx"].map(index).values
+mel, nv = index["mel"], index["nv"]
+
+def evaluate(name):
+    pred = model.predict(test_ds, verbose=0).argmax(axis=1)
+    cm = confusion_matrix(y_true, pred, labels=range(len(classes)))
+    recall = cm.diagonal() / cm.sum(axis=1)
+    print(f"{name}: accuracy {(pred == y_true).mean():.3f} | balanced accuracy {balanced_accuracy_score(y_true, pred):.3f} | melanoma recall {recall[mel]:.3f}")
+    return {"accuracy": float((pred == y_true).mean()),
+            "balanced_accuracy": float(balanced_accuracy_score(y_true, pred)),
+            "recall_by_class": {c: round(float(r), 4) for c, r in zip(classes, recall)},
+            "recall_melanoma": float(recall[mel]),
+            "precision_melanoma": float(cm[mel, mel] / max(cm[:, mel].sum(), 1)),
+            "confusion": cm.tolist()}
+
+print("always guessing mole:", round(float((y_true == nv).mean()), 3))
+stage1 = evaluate("stage 1, frozen")"""),
+    ("md", """## Stage 2: fine tune the top of MobileNetV2
+
+ImageNet never taught MobileNetV2 what a melanoma looks like. Unfreezing its last 40 layers with a learning rate 100 times smaller lets those layers adjust to skin without wrecking what they already know."""),
+    ("code", """base.trainable = True
+for layer in base.layers[:-40]:
+    layer.trainable = False
+
+model.compile(optimizer=tf.keras.optimizers.Adam(1e-5), loss="sparse_categorical_crossentropy", metrics=["accuracy"])
+history2 = model.fit(train_ds, validation_data=val_ds, epochs=10, class_weight=class_weight)"""),
     ("md", """## Test set
 
 Accuracy alone hides the rare types, so melanoma gets its own recall."""),
-    ("code", """y_true = test["dx"].map(index).values
-pred = model.predict(test_ds).argmax(axis=1)
-cm = confusion_matrix(y_true, pred, labels=range(len(classes)))
-recall = cm.diagonal() / cm.sum(axis=1)
-mel = index["mel"]
+    ("code", """stage2 = evaluate("stage 2, fine tuned")
+print(pd.DataFrame(stage2["confusion"], index=classes, columns=classes))
 
-print(pd.DataFrame(cm, index=classes, columns=classes))
 results = {
     "n_train": int(len(train)), "n_val": int(len(val)), "n_test": int(len(test)),
     "classes": classes.tolist(),
-    "accuracy": float((pred == y_true).mean()),
-    "always_mole_accuracy": float((y_true == index["nv"]).mean()),
-    "balanced_accuracy": float(balanced_accuracy_score(y_true, pred)),
-    "recall_by_class": {c: round(float(r), 4) for c, r in zip(classes, recall)},
-    "recall_melanoma": float(recall[mel]),
-    "precision_melanoma": float(cm[mel, mel] / max(cm[:, mel].sum(), 1)),
-    "confusion": cm.tolist(),
+    "always_mole_accuracy": float((y_true == nv).mean()),
     "class_weights": {c: round(float(w), 3) for c, w in zip(classes, weights)},
-    "val_accuracy_by_epoch": [round(float(v), 4) for v in history.history["val_accuracy"]],
+    "stage1": stage1, **stage2,
+    "val_accuracy_by_epoch": [round(float(v), 4) for v in history1.history["val_accuracy"] + history2.history["val_accuracy"]],
 }
 print("RESULTS_JSON " + json.dumps(results))"""),
 ]
@@ -336,33 +356,48 @@ One grade off barely moves the kappa. Four grades off wrecks it."""),
     ("code", """y_demo = [0, 1, 2, 3, 4]
 print(cohen_kappa_score(y_demo, [0, 1, 2, 4, 3], weights="quadratic"))   # one grade off, twice
 print(cohen_kappa_score(y_demo, [0, 1, 2, 3, 0], weights="quadratic"))   # four grades off, once"""),
-    ("md", """## The project 3 model with 5 outputs, one per grade"""),
+    ("md", """## Stage 1: the project 3 model with 5 outputs, one per grade"""),
     ("code", """base = tf.keras.applications.MobileNetV2(include_top=False, weights="imagenet", input_shape=(224, 224, 3))
 base.trainable = False
 
-model = tf.keras.Sequential([
-    tf.keras.Input(shape=(224, 224, 3)),
-    tf.keras.layers.Rescaling(1 / 127.5, offset=-1),
-    base,
-    tf.keras.layers.GlobalAveragePooling2D(),
-    tf.keras.layers.Dropout(0.2),
-    tf.keras.layers.Dense(5, activation="softmax"),
-])
+augment = tf.keras.Sequential([tf.keras.layers.RandomFlip("horizontal_and_vertical"),
+                               tf.keras.layers.RandomRotation(0.1)])
+inputs = tf.keras.Input(shape=(224, 224, 3))
+x = augment(inputs)
+x = tf.keras.layers.Rescaling(1 / 127.5, offset=-1)(x)
+x = base(x, training=False)
+x = tf.keras.layers.GlobalAveragePooling2D()(x)
+x = tf.keras.layers.Dropout(0.2)(x)
+outputs = tf.keras.layers.Dense(5, activation="softmax")(x)
+model = tf.keras.Model(inputs, outputs)
+
 model.compile(optimizer="adam", loss="sparse_categorical_crossentropy", metrics=["accuracy"])
-history = model.fit(x_train, y_train, validation_split=0.15, epochs=10, batch_size=32)"""),
+history1 = model.fit(x_train, y_train, validation_split=0.15, epochs=10, batch_size=32)"""),
+    ("code", """def evaluate(name):
+    pred = model.predict(x_test, batch_size=64, verbose=0).argmax(axis=1)
+    kappa = cohen_kappa_score(y_test, pred, weights="quadratic")
+    print(f"{name}: accuracy {(pred == y_test).mean():.3f} | quadratic kappa {kappa:.3f} | within one grade {(np.abs(pred - y_test) <= 1).mean():.3f}")
+    return {"accuracy": float((pred == y_test).mean()), "quadratic_kappa": float(kappa),
+            "within_one_grade": float((np.abs(pred - y_test) <= 1).mean()),
+            "confusion": confusion_matrix(y_test, pred, labels=range(5)).tolist()}
+
+stage1 = evaluate("stage 1, frozen")"""),
+    ("md", """## Stage 2: fine tune the top of MobileNetV2"""),
+    ("code", """base.trainable = True
+for layer in base.layers[:-40]:
+    layer.trainable = False
+
+model.compile(optimizer=tf.keras.optimizers.Adam(1e-5), loss="sparse_categorical_crossentropy", metrics=["accuracy"])
+history2 = model.fit(x_train, y_train, validation_split=0.15, epochs=8, batch_size=32)"""),
     ("md", """## Test set"""),
-    ("code", """pred = model.predict(x_test, batch_size=64).argmax(axis=1)
-cm = confusion_matrix(y_test, pred, labels=range(5))
-print(cm)
+    ("code", """stage2 = evaluate("stage 2, fine tuned")
+print(np.array(stage2["confusion"]))
 
 results = {
     "n_train": int(len(y_train)), "n_test": int(len(y_test)),
     "grade_counts_train": np.bincount(y_train, minlength=5).tolist(),
-    "accuracy": float((pred == y_test).mean()),
-    "quadratic_kappa": float(cohen_kappa_score(y_test, pred, weights="quadratic")),
-    "within_one_grade": float((np.abs(pred - y_test) <= 1).mean()),
-    "confusion": cm.tolist(),
-    "val_accuracy_by_epoch": [round(float(v), 4) for v in history.history["val_accuracy"]],
+    "stage1": stage1, **stage2,
+    "val_accuracy_by_epoch": [round(float(v), 4) for v in history1.history["val_accuracy"] + history2.history["val_accuracy"]],
 }
 print("RESULTS_JSON " + json.dumps(results))"""),
 ]
