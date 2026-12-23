@@ -1,0 +1,1 @@
+{"n_train": 455, "n_test": 114, "logreg": {"accuracy": 0.956140350877193, "recall_malignant": 0.9069767441860465, "confusion": [[39, 4], [1, 70]]}, "forest": {"accuracy": 0.9649122807017544, "recall_malignant": 0.9302325581395349, "confusion": [[40, 3], [1, 70]]}}
