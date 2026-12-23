@@ -44,7 +44,7 @@ tools/figures.py           draws the README figures from results/
 4. HAM10000. Tschandl, Rosendahl and Kittler, Scientific Data 2018. [Kaggle](https://www.kaggle.com/datasets/kmader/skin-cancer-mnist-ham10000). CC BY-NC 4.0.
 5. APTOS 2019 Blindness Detection, images from Aravind Eye Hospital, via [Hugging Face](https://huggingface.co/datasets/bumbledeep/aptos).
 
-The project list and datasets follow the free "5 ML projects built on real medical data" guide by @vikszzzzzz.
+The project list and datasets follow the free "5 ML projects built on real medical data" guide by vikszzzzzz on Instagram.
 
 **These are learning projects. None of these models is a medical tool, and none of them can diagnose anyone.**
 
