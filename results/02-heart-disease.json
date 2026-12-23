@@ -1,0 +1,1 @@
+{"n_patients": 303, "n_used": 297, "n_train": 237, "n_test": 60, "accuracy": 0.8666666666666667, "recall_disease": 0.8333333333333334, "confusion": [[32, 4], [4, 20]], "importances": {"ca": 0.1297, "thalach": 0.1065, "oldpeak": 0.1001, "age": 0.0934, "chol": 0.0878, "trestbps": 0.0737, "thal_3.0": 0.0736, "thal_7.0": 0.0603, "cp_4": 0.0582, "exang": 0.0395}}
