@@ -1,0 +1,122 @@
+[
+ {
+  "title": "Breast tumours",
+  "what": "30 measurements of the cells, random forest",
+  "rows": [
+   {
+    "name": "malignant",
+    "right": 40,
+    "wrong": 3
+   },
+   {
+    "name": "benign",
+    "right": 70,
+    "wrong": 1
+   }
+  ]
+ },
+ {
+  "title": "Heart disease",
+  "what": "13 details per patient, random forest",
+  "rows": [
+   {
+    "name": "healthy",
+    "right": 32,
+    "wrong": 4
+   },
+   {
+    "name": "heart disease",
+    "right": 20,
+    "wrong": 4
+   }
+  ]
+ },
+ {
+  "title": "Pneumonia",
+  "what": "chest X-rays, MobileNetV2",
+  "rows": [
+   {
+    "name": "healthy",
+    "right": 126,
+    "wrong": 108
+   },
+   {
+    "name": "pneumonia",
+    "right": 388,
+    "wrong": 2
+   }
+  ]
+ },
+ {
+  "title": "Skin cancer",
+  "what": "photos of 7 kinds of lesion, MobileNetV2",
+  "rows": [
+   {
+    "name": "moles",
+    "right": 946,
+    "wrong": 390
+   },
+   {
+    "name": "benign keratosis",
+    "right": 126,
+    "wrong": 117
+   },
+   {
+    "name": "melanoma",
+    "right": 113,
+    "wrong": 123
+   },
+   {
+    "name": "basal cell carcinoma",
+    "right": 50,
+    "wrong": 40
+   },
+   {
+    "name": "actinic keratosis",
+    "right": 44,
+    "wrong": 23
+   },
+   {
+    "name": "vascular lesion",
+    "right": 29,
+    "wrong": 5
+   },
+   {
+    "name": "dermatofibroma",
+    "right": 9,
+    "wrong": 9
+   }
+  ]
+ },
+ {
+  "title": "Diabetic eye disease",
+  "what": "retina photos graded 0 to 4, MobileNetV2",
+  "rows": [
+   {
+    "name": "grade 0, healthy",
+    "right": 345,
+    "wrong": 19
+   },
+   {
+    "name": "grade 1",
+    "right": 36,
+    "wrong": 46
+   },
+   {
+    "name": "grade 2",
+    "right": 171,
+    "wrong": 23
+   },
+   {
+    "name": "grade 3",
+    "right": 8,
+    "wrong": 19
+   },
+   {
+    "name": "grade 4, worst",
+    "right": 9,
+    "wrong": 57
+   }
+  ]
+ }
+]

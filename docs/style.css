@@ -1,0 +1,214 @@
+@font-face {
+  font-family: Sans;
+  src: url(sans.woff2) format("woff2");
+  font-weight: 400 700;
+}
+@font-face {
+  font-family: Pencil;
+  src: url(pencil.woff2) format("woff2");
+}
+:root {
+  --dark: #0d0d0f;
+  --film: #eef0ee;
+  --wax: #ff5b3a;
+  --edge: clamp(18px, 3.4vmin, 40px);
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  background: var(--dark);
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  color: var(--film);
+  font: 500 17px/1.45 Sans, system-ui, sans-serif;
+}
+a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--film);
+  outline-offset: 4px;
+}
+#room {
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+}
+#film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+header {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: var(--edge);
+}
+header p {
+  margin: 0;
+}
+#desk {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 80px var(--edge) calc(var(--edge) + 6px);
+  text-align: center;
+  background: linear-gradient(transparent, rgb(13 13 15 / 0.86) 45%);
+}
+#ask {
+  margin: 0 0 6px;
+  font-size: clamp(24px, 4.4vmin, 36px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+#calls {
+  display: flex;
+  justify-content: center;
+  gap: clamp(28px, 7vmin, 72px);
+}
+#calls button {
+  position: relative;
+  padding: 14px 20px;
+  font: 400 clamp(38px, 7.6vmin, 60px) / 1 Pencil, cursive;
+  transition: color 0.2s, opacity 0.3s;
+}
+#calls button:hover:not(:disabled) {
+  color: var(--wax);
+}
+#calls button:disabled {
+  cursor: default;
+}
+#calls svg {
+  position: absolute;
+  inset: -6px -10px;
+  width: calc(100% + 20px);
+  height: calc(100% + 12px);
+  overflow: visible;
+  fill: none;
+  stroke: var(--wax);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+#calls svg path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 0.5s cubic-bezier(0.4, 0, 0.3, 1) forwards;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+#calls .struck {
+  opacity: 0.45;
+}
+#told {
+  min-height: 2.9em;
+  margin: 8px auto 0;
+  max-width: 30em;
+  text-wrap: balance;
+}
+#told b {
+  font-weight: 700;
+}
+#next[hidden] {
+  display: block;
+  visibility: hidden;
+}
+#next {
+  position: absolute;
+  right: var(--edge);
+  bottom: var(--edge);
+  padding: 10px 16px;
+  color: var(--dark);
+  background: var(--film);
+  border-radius: 4px;
+  font-weight: 600;
+}
+#tally {
+  position: absolute;
+  left: var(--edge);
+  bottom: var(--edge);
+  margin: 0;
+  font: 400 30px/1 Pencil, cursive;
+  color: var(--wax);
+}
+#patients {
+  padding: 14vmin var(--edge) var(--edge);
+  background: #17171a;
+}
+h1 {
+  max-width: 14em;
+  margin: 0;
+  font-size: clamp(34px, 6.4vmin, 68px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+#patients > p {
+  max-width: 34em;
+  margin: 18px 0 0;
+}
+#fields {
+  display: grid;
+  gap: 64px;
+  margin: 72px 0;
+}
+#fields h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+#fields h2 + p {
+  margin: 2px 0 18px;
+  opacity: 0.7;
+}
+#fields canvas {
+  display: block;
+  margin-bottom: 14px;
+  max-width: 100%;
+}
+#fields div p {
+  margin: 0 0 6px;
+}
+#fields b {
+  color: var(--wax);
+  font-weight: 600;
+}
+footer {
+  max-width: 46em;
+  font-size: 15px;
+}
+@media (max-width: 720px) {
+  #next {
+    position: static;
+    margin: 6px auto 0;
+  }
+  #tally {
+    bottom: auto;
+    top: calc(var(--edge) + 34px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #calls svg path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}

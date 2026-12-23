@@ -1,5 +1,7 @@
 # Machine learning on real medical data
 
+**Try it:** https://surya0901.github.io/medical-ml-projects/ shows you the eight X-rays my pneumonia model got most wrong and lets you read them first.
+
 Five projects, from a table of tumour measurements to grading retina photos. Every model here was trained and tested on the real public dataset, and every number on this page comes from that run. Each project is one notebook that opens in Google Colab for free.
 
 | | project | data | model | result |

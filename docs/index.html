@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read the X-rays my model got wrong</title>
+<meta name="description" content="Eight chest X-rays that fooled my pneumonia model. See if you do better, then see how five medical models did on every test patient.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='2' fill='%23101012'/><path d='M8 2v12M3 5q5-3 10 0M3 8.4q5-3 10 0M3.6 11.8q4.4-3 8.8 0' stroke='%23eef' stroke-width='1.3' fill='none'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="room">
+  <canvas id="film" aria-label="A chest X-ray of a child"></canvas>
+  <header>
+    <p>My model got all eight of these wrong.</p>
+    <a href="https://github.com/surya0901/medical-ml-projects">the code</a>
+  </header>
+  <div id="desk">
+    <p id="ask">Healthy, or pneumonia?</p>
+    <div id="calls">
+      <button data-call="healthy"><span>healthy</span></button>
+      <button data-call="pneumonia"><span>pneumonia</span></button>
+    </div>
+    <p id="told" aria-live="polite"></p>
+    <button id="next" hidden>next X-ray</button>
+  </div>
+  <p id="tally"></p>
+</section>
+<section id="patients">
+  <h1>Every dot is one case it had never seen.</h1>
+  <p>Pale dots it got right. Red ones it got wrong. There are 3,555 of them across the five projects.</p>
+  <div id="fields"></div>
+  <footer>These are learning projects, not medical tools. X-rays from Kermany et al., Cell 2018, CC BY 4.0. <a href="https://github.com/surya0901/medical-ml-projects">Notebooks, data and write ups</a></footer>
+</section>
+<script type="module" src="reading.js"></script>
+</body>
+</html>
